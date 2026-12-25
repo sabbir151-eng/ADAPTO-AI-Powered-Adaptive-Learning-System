@@ -1,0 +1,99 @@
+# =============================================================
+# ADAPTO .gitignore
+# =============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env.local
+.env.production
+
+# IMPORTANT: never commit secrets
+.env
+*.pem
+*.key
+*.crt
+secrets/
+
+# Alembic
+alembic/versions/__pycache__/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.coveragerc
+.mypy_cache/
+.dmypy.json
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data and models (large files — use Git LFS or regenerate)
+data/raw/*.csv
+data/processed/*.parquet
+data/processed/*.csv
+artifacts/models/*.joblib
+artifacts/models/*.pkl
+artifacts/metrics/*.json
+artifacts/figures/*.png
+
+# Keep the directory structure
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/seed/.gitkeep
+!artifacts/models/.gitkeep
+!artifacts/metrics/.gitkeep
+!artifacts/figures/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/
+
+# Node (if any frontend tooling is added later)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Pre-commit
+.pre-commit-cache/

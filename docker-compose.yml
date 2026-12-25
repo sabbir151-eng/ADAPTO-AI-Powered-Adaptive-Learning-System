@@ -1,0 +1,99 @@
+# =============================================================
+# ADAPTO — Docker Compose
+# Services: db (MySQL 8), api (FastAPI), adminer (optional UI)
+# =============================================================
+
+version: "3.9"
+
+services:
+  # ----------------------------------------------------------
+  # MySQL 8 Database
+  # ----------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: adapto_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: adapto
+      MYSQL_USER: adapto
+      MYSQL_PASSWORD: adapto
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./scripts/mysql_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "adapto", "-padapto"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - adapto_net
+
+  # ----------------------------------------------------------
+  # FastAPI Application
+  # ----------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: adapto_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Override DATABASE_URL to use the Docker service name
+      DATABASE_URL: mysql+pymysql://adapto:adapto@db:3306/adapto
+      APP_ENV: development
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source for hot-reload in development
+      - ./backend:/app/backend
+      - ./frontend:/app/frontend
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./scripts:/app/scripts
+    networks:
+      - adapto_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ----------------------------------------------------------
+  # Adminer — lightweight DB browser (optional, development only)
+  # Access at http://localhost:8080
+  # ----------------------------------------------------------
+  adminer:
+    image: adminer:latest
+    container_name: adapto_adminer
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+      ADMINER_DESIGN: pepa-linha
+    networks:
+      - adapto_net
+    profiles:
+      - debug   # only starts with: docker compose --profile debug up
+
+volumes:
+  db_data:
+    name: adapto_db_data
+
+networks:
+  adapto_net:
+    name: adapto_network
+    driver: bridge
